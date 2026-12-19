@@ -1,10 +1,11 @@
-import 'package:bemestarcem/app_properties.dart';
+import 'package:bemestarcem/common/product_card.dart';
 import 'package:bemestarcem/models/product.dart';
 import 'package:bemestarcem/models/product_manager.dart';
-import 'package:bemestarcem/screens/main/components/recommended_list.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+/// "Você também pode gostar": primeiro produtos da mesma categoria, depois o
+/// restante do catálogo.
 class MoreProducts extends StatelessWidget {
   const MoreProducts({super.key, this.currentProduct});
 
@@ -12,11 +13,20 @@ class MoreProducts extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final products = context
+    final current = currentProduct;
+    final others = context
         .watch<ProductManager>()
         .allProducts
-        .where((p) => p.id == null || p.id != currentProduct?.id)
+        .where((p) => p.id == null || p.id != current?.id)
         .toList();
+    if (current != null) {
+      others.sort((a, b) {
+        final aSame = a.category == current.category ? 0 : 1;
+        final bSame = b.category == current.category ? 0 : 1;
+        return aSame.compareTo(bSame);
+      });
+    }
+    final products = others.take(10).toList();
 
     if (products.isEmpty) return const SizedBox();
 
@@ -24,26 +34,22 @@ class MoreProducts extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
         const Padding(
-          padding: EdgeInsets.only(left: 20.0, bottom: 12.0),
+          padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: Text(
-            'Mais produtos',
-            style: TextStyle(
-              fontSize: 16.0,
-              fontWeight: FontWeight.bold,
-              color: darkGrey,
-            ),
+            'Você também pode gostar',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
           ),
         ),
         SizedBox(
-          height: 250.0,
+          height: 340,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(20.0, 4.0, 20.0, 20.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             itemCount: products.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12.0),
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
             itemBuilder: (_, index) => SizedBox(
-              width: 160.0,
-              child: ProductGridCard(product: products[index]),
+              width: 170,
+              child: ProductCard(product: products[index], heroEnabled: false),
             ),
           ),
         ),

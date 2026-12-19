@@ -1,4 +1,5 @@
 import 'package:bemestarcem/models/product.dart';
+import 'package:bemestarcem/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 
 class ProductImage extends StatelessWidget {
@@ -8,6 +9,7 @@ class ProductImage extends StatelessWidget {
     this.height,
     this.width,
     this.fit,
+    this.url,
   });
 
   final Product product;
@@ -15,21 +17,36 @@ class ProductImage extends StatelessWidget {
   final double? width;
   final BoxFit? fit;
 
+  /// Imagem específica da galeria; quando nula usa a imagem principal.
+  final String? url;
+
   @override
   Widget build(BuildContext context) {
-    if (product.hasRemoteImage) {
+    final source = url ?? product.image;
+    final placeholder = Container(
+      height: height,
+      width: width,
+      color: BrandColors.background,
+      alignment: Alignment.center,
+      child: const Icon(
+        Icons.chair_outlined,
+        size: 40,
+        color: BrandColors.border,
+      ),
+    );
+
+    if (source.isEmpty) return placeholder;
+    if (source.startsWith('http')) {
       return Image.network(
-        product.image,
+        source,
         height: height,
         width: width,
         fit: fit,
-        errorBuilder: (_, __, ___) => Icon(
-          Icons.image_not_supported_outlined,
-          size: 40,
-          color: Colors.grey[400],
-        ),
+        loadingBuilder: (_, child, progress) =>
+            progress == null ? child : placeholder,
+        errorBuilder: (_, __, ___) => placeholder,
       );
     }
-    return Image.asset(product.image, height: height, width: width, fit: fit);
+    return Image.asset(source, height: height, width: width, fit: fit);
   }
 }
