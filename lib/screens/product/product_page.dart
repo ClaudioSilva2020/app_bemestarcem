@@ -1,6 +1,7 @@
 import 'package:bemestarcem/common/cart_actions.dart';
 import 'package:bemestarcem/common/price_tag.dart';
 import 'package:bemestarcem/common/product_image.dart';
+import 'package:bemestarcem/common/shipping_calculator.dart';
 import 'package:bemestarcem/config/store_config.dart';
 import 'package:bemestarcem/models/product.dart';
 import 'package:bemestarcem/screens/rating/rating_page.dart';
@@ -309,10 +310,12 @@ class _DeliveryCard extends StatelessWidget {
       title: 'Entrega',
       child: Column(
         children: <Widget>[
+          ShippingCalculator(subtotal: product.price),
+          const SizedBox(height: 16),
           const _BenefitRow(
             icon: Icons.local_shipping_outlined,
             title: 'Entrega com frota própria',
-            subtitle: 'Frete calculado pela sua região no carrinho',
+            subtitle: 'Nossa equipe leva e entrega na sua casa',
           ),
           const SizedBox(height: 12),
           _BenefitRow(

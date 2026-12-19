@@ -1,0 +1,34 @@
+{
+  "_comentario": "Exemplo da coleção shipping_zones. Cada objeto vira um documento. CEPs e valores são fictícios: troque pelos da loja.",
+  "shipping_zones": [
+    {
+      "name": "Fortaleza",
+      "cepStart": "60000000",
+      "cepEnd": "61599999",
+      "price": 59.9,
+      "freeAbove": 2000,
+      "deliveryDays": 3,
+      "priority": 0,
+      "active": true
+    },
+    {
+      "name": "Fortaleza - Centro e Aldeota",
+      "cepStart": "60000000",
+      "cepEnd": "60199999",
+      "price": 39.9,
+      "freeAbove": 1500,
+      "deliveryDays": 2,
+      "priority": 1,
+      "active": true
+    },
+    {
+      "name": "Caucaia",
+      "cepStart": "61600000",
+      "cepEnd": "61699999",
+      "price": 79.9,
+      "deliveryDays": 4,
+      "priority": 2,
+      "active": true
+    }
+  ]
+}
