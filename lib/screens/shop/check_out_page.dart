@@ -1,7 +1,9 @@
 import 'package:card_swiper/card_swiper.dart';
 import 'package:bemestarcem/app_properties.dart';
 import 'package:bemestarcem/helpers/formatters.dart';
+import 'package:bemestarcem/common/shipping_calculator.dart';
 import 'package:bemestarcem/models/cart_manager.dart';
+import 'package:bemestarcem/models/shipping_manager.dart';
 import 'package:bemestarcem/screens/address/add_address_page.dart';
 import 'package:bemestarcem/screens/payment/unpaid_page.dart';
 import 'package:flutter/material.dart';
@@ -120,6 +122,8 @@ class _CheckOutPageState extends State<CheckOutPage> {
                           ),
                         ),
                 ),
+                if (cartManager.items.isNotEmpty)
+                  _ShippingSection(subtotal: cartManager.totalPrice),
                 Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Text(
@@ -196,5 +200,60 @@ class Scroll extends CustomPainter {
   bool shouldRepaint(CustomPainter oldDelegate) {
     // TODO: implement shouldRepaint
     return false;
+  }
+}
+
+
+/// Frete por CEP e total do pedido. O checkout completo será refeito na etapa
+/// de pagamento; por ora o cliente já vê o valor final com entrega.
+class _ShippingSection extends StatelessWidget {
+  const _ShippingSection({required this.subtotal});
+
+  final double subtotal;
+
+  @override
+  Widget build(BuildContext context) {
+    final quote = context.watch<ShippingManager>().quoteFor(subtotal);
+    final total = subtotal + (quote?.price ?? 0);
+
+    Widget line(String label, String value, {bool bold = false}) => Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: <Widget>[
+              Text(label,
+                  style: TextStyle(
+                      fontSize: bold ? 16 : 14,
+                      fontWeight: bold ? FontWeight.w800 : FontWeight.w500)),
+              Text(value,
+                  style: TextStyle(
+                      fontSize: bold ? 18 : 14,
+                      fontWeight: bold ? FontWeight.w800 : FontWeight.w600)),
+            ],
+          ),
+        );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          const Text('Entrega',
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+          const SizedBox(height: 12),
+          ShippingCalculator(subtotal: subtotal),
+          const SizedBox(height: 12),
+          line('Subtotal', formatPrice(subtotal)),
+          line(
+            'Frete',
+            quote == null
+                ? 'Informe o CEP'
+                : (quote.isFree ? 'Grátis' : formatPrice(quote.price)),
+          ),
+          const Divider(height: 20),
+          line('Total', formatPrice(total), bold: true),
+        ],
+      ),
+    );
   }
 }

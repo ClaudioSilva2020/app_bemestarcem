@@ -1,5 +1,6 @@
 import 'package:bemestarcem/models/cart_manager.dart';
 import 'package:bemestarcem/models/product_manager.dart';
+import 'package:bemestarcem/models/shipping_manager.dart';
 import 'package:bemestarcem/models/user_manager.dart';
 import 'package:bemestarcem/screens/splash_page.dart';
 import 'package:bemestarcem/theme/app_theme.dart';
@@ -25,6 +26,7 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => UserManager(), lazy: false),
         ChangeNotifierProvider(create: (_) => ProductManager(), lazy: false),
+        ChangeNotifierProvider(create: (_) => ShippingManager()),
         ChangeNotifierProxyProvider2<UserManager, ProductManager, CartManager>(
           create: (_) => CartManager(),
           lazy: false,
