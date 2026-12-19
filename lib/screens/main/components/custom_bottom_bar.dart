@@ -46,10 +46,6 @@ class _CustomBottomBarState extends State<CustomBottomBar> {
     return NavigationBar(
       selectedIndex: widget.controller.index,
       onDestinationSelected: widget.controller.animateTo,
-      backgroundColor: Colors.white,
-      surfaceTintColor: Colors.white,
-      elevation: 3,
-      height: 68,
       labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
       destinations: <Widget>[
         const NavigationDestination(
